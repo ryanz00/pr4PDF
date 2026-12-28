@@ -1,7 +1,8 @@
 // Ponto de entrada: liga a interface ao documento.
 import { store } from './store.js';
 import * as db from './db.js';
-import { QUALITIES, repoUrl } from './config.js';
+import { IMPORT_LIMITS, QUALITIES, repoUrl } from './config.js';
+import { framed } from './guard.js';
 import { $, $$, confirmDialog, formatBytes, plural, toast, wireSheet } from './ui.js';
 import { detectCorners, forgetSources, normalizePhoto } from './images.js';
 import * as editor from './editor.js';
@@ -39,7 +40,7 @@ function enqueue(blobs) {
     }
     note?.close();
     if (full) toast('Acabou o espaço do navegador. Exclua PDFs antigos em "Meus PDFs" e tente de novo.', { error: true, time: 8000 });
-    else if (failed) toast(`${plural(failed, 'arquivo não abriu', 'arquivos não abriram')}. Use fotos em JPG, PNG ou WebP.`, { error: true, time: 6500 });
+    else if (failed) toast(`${plural(failed, 'arquivo não abriu', 'arquivos não abriram')}. Use fotos em JPG, PNG ou WebP, de até ${IMPORT_LIMITS.bytes / 1e6} MB.`, { error: true, time: 6500 });
     return added;
   });
   queue = task.catch(() => {});
@@ -49,6 +50,8 @@ function enqueue(blobs) {
 async function importFiles(files) {
   const images = [...files].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|bmp|gif|avif)$/i.test(f.name));
   if (!images.length) { if (files.length) toast('Só dá para adicionar imagens.', { error: true }); return; }
+  // SEGURANÇA: limita o lote para não travar a aba nem encher o armazenamento.
+  if (images.length > IMPORT_LIMITS.files) { toast(`Importe até ${IMPORT_LIMITS.files} imagens por vez.`, { error: true }); return; }
   $('#stageBusyText').textContent = 'Abrindo…'; $('#stageBusy').hidden = false;
   const added = await enqueue(images);
   $('#stageBusy').hidden = true;
@@ -312,10 +315,11 @@ $('#btnShare').addEventListener('click', async () => {
 let installEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('#btnInstall').hidden = false; });
 $('#btnInstall').addEventListener('click', async () => { await installEvent?.prompt(); $('#btnInstall').hidden = true; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
+if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
 // ---------- início ----------
 async function init() {
+  if (framed) return; // dentro de um site de terceiros o app não inicia
   let restored = false;
   try { await store.load(); restored = store.order.length > 0; } catch (e) {
     console.error(e);
