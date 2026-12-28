@@ -1,7 +1,8 @@
 // "Meus PDFs": tudo o que já foi gerado neste navegador.
 import * as db from './db.js';
 import { $, confirmDialog, formatBytes, icon, plural, toast, wireSheet } from './ui.js';
-import { canShare, download, share } from './exporter.js';
+import { canShare, download, safeName, share } from './exporter.js';
+import { cleanPdf } from './validate.js';
 
 const dlg = $('#dlgLibrary'), list = $('#libList');
 let items = [], urls = [];
@@ -9,7 +10,7 @@ wireSheet(dlg);
 
 async function render() {
   urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
-  try { items = await db.listPdfs(); } catch { items = []; toast('Não foi possível abrir a lista.', { error: true }); }
+  try { items = (await db.listPdfs()).map(cleanPdf).filter(Boolean).map((it) => ({ ...it, name: safeName(it.name) })); } catch { items = []; toast('Não foi possível abrir a lista.', { error: true }); }
   if (!items.length) {
     list.innerHTML = '<li class="none">Nenhum PDF ainda. Os que você gerar aparecem aqui.</li>';
     return;
@@ -21,17 +22,26 @@ async function render() {
     const url = it.thumb ? URL.createObjectURL(it.thumb) : '';
     if (url) urls.push(url);
     const date = new Date(it.createdAt).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-    li.innerHTML = `${url ? `<img alt="" src="${url}">` : '<span></span>'}
-      <div><strong></strong><small>${plural(it.pages, 'página', 'páginas')} · ${formatBytes(it.blob.size)} · ${date}</small></div>
-      <div class="lib-actions">
-        <button class="btn yellow" type="button" data-lib="get">Baixar</button>
-        ${sharing ? `<button class="btn icon" type="button" data-lib="share">${icon('share')}</button>` : ''}
-        <button class="btn icon" type="button" data-lib="del">${icon('trash')}</button>
-      </div>`;
-    $('strong', li).textContent = `${it.name}.pdf`;
-    $('[data-lib="get"]', li).setAttribute('aria-label', `Baixar ${it.name}`);
-    $('[data-lib="share"]', li)?.setAttribute('aria-label', `Compartilhar ${it.name}`);
-    $('[data-lib="del"]', li).setAttribute('aria-label', `Excluir ${it.name}`);
+    // SEGURANÇA (XSS): textos entram por textContent, nunca montados como HTML.
+    const thumb = document.createElement(url ? 'img' : 'span');
+    if (url) { thumb.alt = ''; thumb.src = url; }
+    const info = document.createElement('div'), title = document.createElement('strong'), meta = document.createElement('small');
+    title.textContent = `${it.name}.pdf`;
+    meta.textContent = `${plural(it.pages, 'página', 'páginas')} · ${formatBytes(it.blob.size)} · ${date}`;
+    info.append(title, meta);
+    const actions = document.createElement('div');
+    actions.className = 'lib-actions';
+    const add = (act, label, cls) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `btn ${cls}`; b.dataset.lib = act;
+      b.setAttribute('aria-label', `${label} ${it.name}`);
+      if (act === 'get') b.textContent = label; else b.innerHTML = icon(act === 'del' ? 'trash' : 'share'); // ícone fixo do código
+      actions.append(b);
+    };
+    add('get', 'Baixar', 'yellow');
+    if (sharing) add('share', 'Compartilhar', 'icon');
+    add('del', 'Excluir', 'icon');
+    li.append(thumb, info, actions);
     return li;
   }));
 }

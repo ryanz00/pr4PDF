@@ -2,6 +2,7 @@
 import * as db from './db.js';
 import { DEFAULT_FILTER } from './config.js';
 import { FULL_QUAD } from './processing/geometry.js';
+import { cleanDoc, cleanPage } from './validate.js';
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
 
@@ -18,8 +19,9 @@ class Store extends EventTarget {
 
   async load() {
     const [doc, pages] = await Promise.all([db.getDoc(), db.getPages()]);
-    for (const p of pages || []) this.pages.set(p.id, p);
-    if (doc) Object.assign(this.doc, doc);
+    // SEGURANÇA: o que vem do banco também é entrada não confiável (ver validate.js).
+    for (const p of (pages || []).map(cleanPage)) if (p) this.pages.set(p.id, p);
+    Object.assign(this.doc, cleanDoc(doc));
     // Excluídas cujo "Desfazer" ainda estava na tela quando o app fechou.
     for (const id of this.doc.trash) { this.pages.delete(id); db.deletePage(id).catch(() => {}); }
     this.doc.trash = [];

@@ -28,10 +28,10 @@ Como isso é garantido:
 
 - **Processamento local.** Recorte, filtros e criação do PDF rodam no próprio navegador.
 - **Armazenamento local.** O rascunho e a lista "Meus PDFs" ficam no navegador do usuário (IndexedDB).
-- **Envio bloqueado.** A política de segurança da página (CSP) impede que o código envie dados para outros sites.
+- **Envio bloqueado.** A política de segurança da página (CSP) proíbe requisições de dados para qualquer endereço.
 - **Sem rastreamento.** Não há contas, anúncios nem ferramentas de análise.
 
-O único acesso externo é baixar a biblioteca que monta o PDF ([jsPDF](https://github.com/parallax/jsPDF), pela CDN jsDelivr). Nenhum dado do documento vai junto. Um arquivo só sai do aparelho quando o próprio usuário decide baixar e enviar ou tocar em **Compartilhar**.
+O app não carrega nada de terceiros: código, fonte e a biblioteca que monta o PDF vêm deste próprio site. Um arquivo só sai do aparelho quando o próprio usuário decide baixar e enviar ou tocar em **Compartilhar**.
 
 > [!NOTE]
 > Limpar os dados do site no navegador apaga o rascunho e a lista "Meus PDFs". Baixe os PDFs importantes.
@@ -134,8 +134,10 @@ pr4PDF/
 │   ├── exporter.js     PDF, download e compartilhamento
 │   ├── library.js      Meus PDFs
 │   ├── ui.js           avisos e confirmação
+│   ├── guard.js        impede o uso dentro de outros sites
+│   ├── validate.js     confere os dados lidos do navegador
 │   └── processing/     detecção, perspectiva e filtros (Web Worker)
-├── vendor/             cópia local do jsPDF, usada se a CDN falhar
+├── vendor/             jsPDF, servido pelo próprio site
 └── assets/             fonte, ícones e banner
 ```
 
@@ -150,7 +152,7 @@ pr4PDF/
 
 ## Encontrou um problema?
 
-Abra uma [issue](https://github.com/ryanz00/pr4PDF/issues) dizendo o aparelho, o navegador e o que aconteceu. Issues são públicas: **não anexe documentos pessoais**.
+Abra uma [issue](https://github.com/ryanz00/pr4PDF/issues) dizendo o aparelho, o navegador e o que aconteceu. Issues são públicas: **não anexe documentos pessoais**. Para falhas de segurança, siga o [SECURITY.md](./SECURITY.md).
 
 ## Autor e licença
 

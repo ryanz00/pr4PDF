@@ -1,5 +1,5 @@
 // Ponte entre fotos (Blob), canvas e o worker de processamento.
-import { MAX_SOURCE } from './config.js';
+import { IMPORT_LIMITS, MAX_SOURCE } from './config.js';
 import * as db from './db.js';
 import { outputSize } from './processing/geometry.js';
 
@@ -36,9 +36,12 @@ export async function loadImage(blob) {
   try {
     const img = new Image();
     img.decoding = 'async';
-    img.src = url;
-    await img.decode();
+    // SEGURANÇA: lê as dimensões antes de descompactar. Uma imagem de poucos KB pode
+    // se expandir para vários GB na memória ("bomba de descompressão").
+    await new Promise((ok, fail) => { img.onload = ok; img.onerror = () => fail(new Error('Imagem inválida')); img.src = url; });
     if (!img.naturalWidth) throw new Error('Imagem vazia');
+    if (img.naturalWidth * img.naturalHeight > IMPORT_LIMITS.pixels) throw new Error('Imagem grande demais');
+    await img.decode();
     return img;
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -69,8 +72,25 @@ function pixels(source, sx, sy, sw, sh, w, h) {
 }
 
 // ---------- fotos ----------
+/**
+ * SEGURANÇA: decide pelo conteúdo, não pelo nome nem pelo tipo declarado (os dois são
+ * fáceis de falsificar). SVG fica de fora: é um documento que aceita scripts e links.
+ */
+export async function isPhoto(file) {
+  if (!file.size || file.size > IMPORT_LIMITS.bytes) return false;
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const text = String.fromCharCode(...b);
+  return (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)        // JPEG
+    || text.startsWith('\x89PNG\r\n\x1a\n')
+    || (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP')
+    || text.startsWith('GIF8') || text.startsWith('BM')
+    || text.slice(4, 8) === 'ftyp'                                // HEIC e AVIF
+    || text.startsWith('II*\0') || text.startsWith('MM\0*');      // TIFF (Safari)
+}
+
 /** Prepara uma foto para guardar: aplica a rotação da câmera e limita o tamanho. */
 export async function normalizePhoto(blob) {
+  if (!await isPhoto(blob)) throw new Error('Arquivo não é uma foto aceita');
   const img = await loadImage(blob);
   const w = img.naturalWidth, h = img.naturalHeight;
   const k = Math.min(1, MAX_SOURCE.long / Math.max(w, h), Math.sqrt(MAX_SOURCE.area / (w * h)));

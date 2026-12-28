@@ -18,11 +18,13 @@ export const FORMATS = { a4: [595.28, 841.89], letter: [612, 792], fit: null };
 /** Limite de cada foto guardada: cabe no canvas do iPhone e sobra para 300 dpi. */
 export const MAX_SOURCE = { long: 4096, area: 12.6e6 };
 
-export const JSPDF = {
-  url: 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',
-  integrity: 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3',
-  local: './vendor/jspdf.umd.min.js',
-};
+// SEGURANÇA: jsPDF 4.2.1 servido deste próprio site, sem CDN. Nenhum terceiro
+// recebe o IP de quem usa nem pode trocar o código. Ao atualizar, confira avisos
+// em https://github.com/parallax/jsPDF/security/advisories
+export const JSPDF_URL = './vendor/jspdf.umd.min.js';
+
+/** SEGURANÇA: tetos de importação, para um arquivo hostil não esgotar a memória. */
+export const IMPORT_LIMITS = { files: 100, bytes: 80e6, pixels: 210e6 };
 
 export function repoUrl() {
   if (REPO_URL) return REPO_URL;

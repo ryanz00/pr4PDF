@@ -10,3 +10,12 @@ desktop.ini
 # Node (só para ferramentas de desenvolvimento)
 node_modules/
 *.log
+
+# SEGURANÇA: segredos nunca vão para o repositório. O app não usa nenhum hoje;
+# isto evita acidente se alguém criar um arquivo destes no futuro.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12

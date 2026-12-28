@@ -5,8 +5,12 @@
   <title>pr4PDF · Digitalizador de documentos</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="description" content="Digitalize documentos pela câmera e gere PDFs sem marca d'água. Tudo acontece no seu aparelho.">
-  <!-- Privacidade garantida pelo navegador: a página só pode falar com o próprio site e com a CDN do jsPDF. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/jspdf@4.2.1/; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <!-- SEGURANÇA (CSP): tudo começa proibido e só o necessário é liberado.
+       script-src 'self': só roda código deste site, nada de CDN nem script embutido (barra XSS).
+       connect-src 'none': a página não pode fazer requisições de dados para lugar nenhum. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <!-- SEGURANÇA: não informa a outros sites de onde o usuário veio. -->
+  <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="pr4PDF · Digitalizador de documentos">
@@ -70,7 +74,7 @@
       <nav aria-label="Principal">
         <button class="btn red" id="btnNew" type="button">Novo scan <svg class="i"><use href="#i-camera"/></svg></button>
         <button class="btn yellow" id="btnLibrary" type="button">Meus PDFs <svg class="i"><use href="#i-folder"/></svg></button>
-        <a class="btn" id="linkRepo" href="https://github.com/" target="_blank" rel="noopener">GitHub <svg class="i"><use href="#i-code"/></svg></a>
+        <a class="btn" id="linkRepo" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub <svg class="i"><use href="#i-code"/></svg></a>
       </nav>
     </header>
 
