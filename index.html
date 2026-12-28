@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>pr4PDF · Digitalizador de documentos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="description" content="Digitalize documentos pela câmera e gere PDFs sem marca d'água. Tudo acontece no seu aparelho.">
+  <!-- Privacidade garantida pelo navegador: a página só pode falar com o próprio site e com a CDN do jsPDF. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/jspdf@4.2.1/; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f7f3ea">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="pr4PDF">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="preload" href="./assets/fonts/roboto-condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-camera" viewBox="0 0 24 24"><g stroke="#0a0a0a" stroke-width="1.8" stroke-linejoin="round"><path fill="#ffc531" d="M9 2.8h6l1.6 3.4H7.4z"/><rect x="1.6" y="6" width="20.8" height="14.6" rx="2.6" fill="#fffdf7"/><circle cx="12" cy="13.2" r="4.7" fill="#0a0a0a"/><circle cx="12" cy="13.2" r="2.2" fill="#2fa5ff" stroke="none"/><path d="M18.4 9.2h1" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><g stroke="#0a0a0a" stroke-width="1.8" stroke-linejoin="round"><path fill="#c9d3da" d="M2 5.2c0-.9.7-1.6 1.6-1.6h4.9l2.2 2.6h8.7c.9 0 1.6.7 1.6 1.6v11H2z"/><path fill="#fffdf7" d="M5.6 10.2h16.9l-2.7 9.4a1 1 0 0 1-1 .8H2.6z"/></g></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.4 6.4-5.6 5.6 5.6 5.6M15.6 6.4l5.6 5.6-5.6 5.6M13.4 4l-2.8 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g stroke="#0a0a0a" stroke-width="1.8" stroke-linejoin="round"><path d="M7 11V7.4a5 5 0 0 1 10 0V11" fill="none" stroke-width="2.4"/><rect x="4" y="10.4" width="16" height="11" rx="2" fill="#ffc531"/><path d="M12 14.6v2.8" stroke-width="2.4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.8 2 4.6 13.6h6L9.4 22l10-12.4h-6.2z" fill="#ffc531" stroke="#0a0a0a" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.6 1.8c.7 3.7 6.9 6.2 6.9 12.6a7.5 7.5 0 0 1-15 0c0-3 1.6-5 3-6.6.4 1.6 1 2.4 2 3C9.400 7.600 10.200 4 12.600 1.800z" fill="#ff5c5c" stroke="#0a0a0a" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.200 12.200c.4 1.900 3.100 2.700 3.100 5a3.300 3.300 0 0 1-6.600 0c0-2 2.600-2.700 3.500-5z" fill="#ffc531"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="#ffc531" stroke="#0a0a0a" stroke-width="1.6" stroke-linejoin="round"><path d="m9.600 4.200 2 5.200 5.200 2-5.200 2-2 5.200-2-5.200-5.200-2 5.200-2z"/><path d="m18 13.800 1.100 2.900 2.900 1.100-2.900 1.100L18 21.800l-1.100-2.900-2.900-1.100 2.900-1.100zM18.200 1.800l.9 2.300 2.300.9-2.300.9-.9 2.300-.9-2.300-2.300-.9 2.300-.9z"/></g></symbol>
+    <symbol id="i-left90" viewBox="0 0 24 24"><path d="M4 4.500v5.200h5.200M4.400 9.600A8.200 8.200 0 1 1 4 14.200" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right90" viewBox="0 0 24 24"><path d="M20 4.500v5.200h-5.200M19.600 9.600a8.200 8.200 0 1 0 .4 4.600" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><path d="M3.500 8.500v-5h5M15.500 3.500h5v5M20.500 15.500v5h-5M8.500 20.500h-5v-5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6.500 2v15.500H22M2 6.500h15.500V22" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.800 5.200 5.200L20 6.500" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24"><path d="M5 2.500h9l5 5v14H5zM13.600 2.800V8H19" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></symbol>
+    <symbol id="i-bw" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M7.500 7.500h9v9h-9z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.500h16M9 6V3.500h6V6M6 6.500 7 21h10l1-14.500M10 10.500v6.500M14 10.500v6.500" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="8.500" cy="6" r="1.900"/><circle cx="15.500" cy="6" r="1.900"/><circle cx="8.500" cy="12" r="1.900"/><circle cx="15.500" cy="12" r="1.900"/><circle cx="8.500" cy="18" r="1.900"/><circle cx="15.500" cy="18" r="1.900"/></g></symbol>
+    <symbol id="i-tray" viewBox="0 0 24 24"><g stroke="#0a0a0a" stroke-width="1.800" stroke-linejoin="round"><path d="M2 12.500h5.500l1.500 3h6l1.500-3H22V21H2z" fill="#2fa5ff"/><path d="M10 1.800h4v5.400h3.300L12 12.600 6.700 7.200H10z" fill="#ff5c5c"/></g></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke-linecap="round"><path d="M10 14a4.600 4.600 0 0 0 6.900.4l3-3a4.600 4.600 0 0 0-6.500-6.500l-1.600 1.600M14 10a4.600 4.600 0 0 0-6.900-.4l-3 3a4.600 4.600 0 0 0 6.500 6.500l1.600-1.600" stroke="#0a0a0a" stroke-width="5"/><path d="M10 14a4.600 4.600 0 0 0 6.900.4l3-3a4.600 4.600 0 0 0-6.500-6.500l-1.600 1.600M14 10a4.600 4.600 0 0 0-6.900-.4l-3 3a4.600 4.600 0 0 0 6.500 6.500l1.600-1.600" stroke="#cfe6f8" stroke-width="1.800"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.400 2.900 6.200 6.700.8-5 4.700 1.300 6.800-5.900-3.400-5.900 3.400 1.300-6.800-5-4.700 6.700-.8z" fill="#ffc531" stroke="#0a0a0a" stroke-width="1.800" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+    <symbol id="i-torch" viewBox="0 0 24 24"><path d="M7 2.500h10v4.200l-2.500 3.800v11h-5v-11L7 6.700zM7 6.700h10M12 13v2.500" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v11M7.500 10 12 14.500 16.500 10M4 20.500h16" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- Só aparece se os módulos não carregarem (ex.: index.html aberto com dois cliques). -->
+  <div class="boot" role="alert">
+    <p><strong>O pr4PDF não conseguiu iniciar.</strong> Se você abriu o arquivo direto do computador, use um servidor local ou o endereço do GitHub Pages. O README explica como.</p>
+  </div>
+
+  <div class="app">
+    <header class="top">
+      <h1><img src="./assets/icons/logo.svg" alt="pr4PDF" width="324" height="116"></h1>
+      <nav aria-label="Principal">
+        <button class="btn red" id="btnNew" type="button">Novo scan <svg class="i"><use href="#i-camera"/></svg></button>
+        <button class="btn yellow" id="btnLibrary" type="button">Meus PDFs <svg class="i"><use href="#i-folder"/></svg></button>
+        <a class="btn" id="linkRepo" href="https://github.com/" target="_blank" rel="noopener">GitHub <svg class="i"><use href="#i-code"/></svg></a>
+      </nav>
+      <span class="sticker sticker-low">100% local <svg class="i"><use href="#i-lock"/></svg></span>
+    </header>
+
+    <p class="strip"><span>Digitalizador de documentos</span> <i>•</i> <span>Sem marca d'água</span> <i>•</i> <span>100% gratuito</span></p>
+
+    <main class="cols">
+      <div class="col col-a">
+        <section class="panel capture" aria-label="Adicionar páginas">
+          <span class="sticker">Rápido <svg class="i"><use href="#i-bolt"/></svg></span>
+          <button class="btn big red" type="button" data-act="camera"><svg class="i"><use href="#i-camera"/></svg> Usar câmera</button>
+          <button class="btn big blue" type="button" data-act="gallery"><svg class="i"><use href="#i-folder"/></svg> Importar da galeria</button>
+        </section>
+
+        <section class="panel editor" aria-labelledby="edTitle">
+          <span class="sticker">Grátis <svg class="i"><use href="#i-flame"/></svg></span>
+          <div class="panel-head">
+            <h2 id="edTitle" tabindex="-1">Ajuste de perspectiva (4 pontos)</h2>
+            <div class="pager" id="pager" hidden>
+              <button class="mini" id="pgPrev" type="button" aria-label="Página anterior"><svg class="i"><use href="#i-prev"/></svg></button>
+              <span id="pgLabel" aria-live="polite"></span>
+              <button class="mini" id="pgNext" type="button" aria-label="Próxima página"><svg class="i"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+
+          <div class="stage" id="stage">
+            <canvas id="stageCanvas" role="img" aria-label="Página em edição"></canvas>
+            <svg class="quad" id="quad" aria-hidden="true"><polygon></polygon></svg>
+            <button class="handle" type="button" data-i="0"></button>
+            <button class="handle" type="button" data-i="1"></button>
+            <button class="handle" type="button" data-i="2"></button>
+            <button class="handle" type="button" data-i="3"></button>
+            <canvas class="loupe" id="loupe" width="264" height="264" aria-hidden="true" hidden></canvas>
+            <p class="tip" id="stageTip">Arraste os cantos para endireitar a página</p>
+            <div class="stage-busy" id="stageBusy" hidden><span class="spin"></span> <span id="stageBusyText">Processando…</span></div>
+            <div class="empty" id="empty">
+              <svg class="empty-art" viewBox="0 0 220 170" aria-hidden="true">
+                <path d="M62 34 146 20l22 116-86 16z" transform="translate(7 9)" fill="#0a0a0a"/>
+                <path d="M62 34 146 20l22 116-86 16z" fill="#fffdf7" stroke="#2fa5ff" stroke-width="4" stroke-dasharray="10 7"/>
+                <path d="m84 56 46-8M89 78l52-9M94 100l52-9M99 122l28-5" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round"/>
+                <g fill="#ffc531" stroke="#0a0a0a" stroke-width="4"><circle cx="62" cy="34" r="10"/><circle cx="146" cy="20" r="10"/><circle cx="168" cy="136" r="10"/><circle cx="82" cy="152" r="10"/></g>
+              </svg>
+              <p class="empty-title">Nenhuma página ainda</p>
+              <p>Fotografe uma folha ou importe imagens. O recorte sai automático e você ajusta se precisar.</p>
+              <p class="only-mouse">Também dá para arrastar arquivos para cá ou colar com Ctrl+V.</p>
+            </div>
+          </div>
+
+          <div class="tools" id="toolsCrop" hidden>
+            <button class="btn icon" type="button" data-act="rotL" aria-label="Girar 90° para a esquerda"><svg class="i"><use href="#i-left90"/></svg></button>
+            <button class="btn" type="button" data-act="rotR" aria-label="Girar 90° para a direita"><svg class="i"><use href="#i-right90"/></svg> <span>Girar 90°</span></button>
+            <button class="btn yellow" type="button" data-act="auto"><svg class="i"><use href="#i-frame"/></svg> Auto-recorte</button>
+            <button class="btn" type="button" data-act="full"><svg class="i"><use href="#i-page"/></svg> Foto inteira</button>
+            <button class="btn green wide" type="button" data-act="confirm"><svg class="i"><use href="#i-check"/></svg> Confirmar</button>
+          </div>
+          <div class="tools" id="toolsResult" hidden>
+            <button class="btn icon" type="button" data-act="rotL" aria-label="Girar 90° para a esquerda"><svg class="i"><use href="#i-left90"/></svg></button>
+            <button class="btn" type="button" data-act="rotR" aria-label="Girar 90° para a direita"><svg class="i"><use href="#i-right90"/></svg> <span>Girar 90°</span></button>
+            <button class="btn yellow" type="button" data-act="crop"><svg class="i"><use href="#i-crop"/></svg> Ajustar cantos</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-b" id="workCol" hidden>
+        <section class="panel filters" aria-labelledby="fiTitle">
+          <span class="sticker"><svg class="i"><use href="#i-sparkles"/></svg> Magic Color</span>
+          <div class="panel-head"><h2 id="fiTitle">Tratamento de imagem &amp; filtros</h2></div>
+          <fieldset class="chips" id="filters">
+            <legend class="sr">Filtro da página</legend>
+            <label class="chip c-blue"><input type="radio" name="filter" value="original"><span><svg class="i"><use href="#i-page"/></svg> Original</span></label>
+            <label class="chip c-yellow"><input type="radio" name="filter" value="magic"><span><svg class="i"><use href="#i-sparkles"/></svg> Magic Color</span></label>
+            <label class="chip c-sky"><input type="radio" name="filter" value="gray"><span><svg class="i"><use href="#i-contrast"/></svg> Escala de cinza</span></label>
+            <label class="chip c-red"><input type="radio" name="filter" value="bw"><span><svg class="i"><use href="#i-bw"/></svg> P&amp;B / Xerox</span></label>
+          </fieldset>
+          <div class="sliders">
+            <label class="slider"><span>Brilho <svg class="i"><use href="#i-sun"/></svg></span><input type="range" id="brightness" min="-100" max="100" value="0"><output for="brightness">0</output></label>
+            <label class="slider"><span>Contraste <svg class="i"><use href="#i-contrast"/></svg></span><input type="range" id="contrast" min="-100" max="100" value="0"><output for="contrast">0</output></label>
+          </div>
+          <div class="row-links">
+            <button class="link" type="button" id="btnResetTone" disabled>Zerar brilho e contraste</button>
+            <button class="link" type="button" id="btnApplyAll" hidden>Aplicar a todas as páginas</button>
+          </div>
+        </section>
+
+        <section class="panel pages" aria-labelledby="pgTitle">
+          <span class="sticker">Privado <svg class="i"><use href="#i-lock"/></svg></span>
+          <div class="panel-head"><h2 id="pgTitle" tabindex="-1">Páginas do documento</h2></div>
+          <ol class="grid" id="grid"></ol>
+        </section>
+
+        <section class="panel export" id="export" aria-labelledby="exTitle">
+          <span class="sticker">Comprimir <svg class="i"><use href="#i-flame"/></svg></span>
+          <div class="panel-head"><h2 id="exTitle" tabindex="-1">Gerar PDF <svg class="i"><use href="#i-tray"/></svg></h2></div>
+          <form id="exportForm" novalidate>
+            <div class="field">
+              <label for="docName">Nome do arquivo:</label>
+              <div class="name"><input id="docName" name="docName" type="text" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><span aria-hidden="true">.pdf</span></div>
+            </div>
+            <fieldset class="field">
+              <legend>Formato:</legend>
+              <div class="chips">
+                <label class="chip c-yellow"><input type="radio" name="format" value="a4"><span>A4 <svg class="i"><use href="#i-page"/></svg></span></label>
+                <label class="chip c-yellow"><input type="radio" name="format" value="letter"><span>Carta</span></label>
+                <label class="chip c-yellow"><input type="radio" name="format" value="fit"><span>Ajustar à imagem</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>Qualidade:</legend>
+              <div class="chips">
+                <label class="chip c-blue"><input type="radio" name="quality" value="high"><span>Alta (300 dpi) <svg class="i"><use href="#i-star"/></svg></span></label>
+                <label class="chip c-blue"><input type="radio" name="quality" value="balanced"><span>Equilibrada</span></label>
+                <label class="chip c-blue"><input type="radio" name="quality" value="compact"><span>Compacta <svg class="i"><use href="#i-bolt"/></svg></span></label>
+              </div>
+              <p class="hint" id="qualityHint"></p>
+            </fieldset>
+            <div class="export-actions">
+              <button class="btn big red" type="submit" id="btnExport">Gerar PDF <svg class="i"><use href="#i-tray"/></svg></button>
+              <button class="btn big yellow" type="button" id="btnShare">Compartilhar <svg class="i"><use href="#i-share"/></svg></button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <p>pr4PDF <i>•</i> 100% client-side <i>•</i> Hospedado no GitHub Pages <i>•</i> Privacidade total</p>
+    <button class="btn" type="button" id="btnInstall" hidden><svg class="i"><use href="#i-install"/></svg> Instalar aplicativo</button>
+  </footer>
+
+  <nav class="bar" aria-label="Ações rápidas">
+    <button class="btn red" type="button" data-act="camera"><svg class="i"><use href="#i-camera"/></svg> Câmera</button>
+    <button class="btn blue" type="button" data-act="gallery"><svg class="i"><use href="#i-folder"/></svg> Galeria</button>
+    <button class="btn yellow" type="button" data-act="goExport" id="barExport" hidden><svg class="i"><use href="#i-tray"/></svg> PDF <b id="barCount"></b></button>
+  </nav>
+
+  <input type="file" id="fileGallery" accept="image/*" multiple hidden>
+  <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+
+  <div class="drop" id="drop" hidden><p>Solte as imagens para adicionar</p></div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Câmera -->
+  <dialog class="cam" id="dlgCamera" aria-label="Câmera">
+    <div class="cam-top">
+      <button class="btn icon" type="button" id="camClose" aria-label="Fechar câmera"><svg class="i"><use href="#i-close"/></svg></button>
+      <p id="camHint" role="status">Enquadre a folha inteira</p>
+      <button class="btn icon" type="button" id="camTorch" aria-label="Lanterna" aria-pressed="false" hidden><svg class="i"><use href="#i-torch"/></svg></button>
+    </div>
+    <div class="cam-view">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <svg id="camQuad" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon></polygon></svg>
+      <div class="cam-flash" id="camFlash"></div>
+      <div class="cam-error" id="camError" hidden>
+        <p class="empty-title" id="camErrTitle"></p>
+        <p id="camErrText"></p>
+        <button class="btn yellow" type="button" id="camNative"><svg class="i"><use href="#i-camera"/></svg> Abrir câmera do aparelho</button>
+        <button class="btn" type="button" id="camRetry">Tentar de novo</button>
+      </div>
+    </div>
+    <div class="cam-bottom">
+      <div class="cam-last" id="camLast" aria-hidden="true"></div>
+      <button class="shutter" type="button" id="camShot" aria-label="Capturar página" disabled></button>
+      <button class="btn green" type="button" id="camDone" disabled><svg class="i"><use href="#i-check"/></svg> <span id="camDoneText">Concluir</span></button>
+    </div>
+  </dialog>
+
+  <!-- Biblioteca -->
+  <dialog class="sheet" id="dlgLibrary" aria-labelledby="libTitle">
+    <div class="panel-head"><h2 id="libTitle">Meus PDFs</h2><button class="mini" type="button" data-close aria-label="Fechar"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <p class="hint">Ficam guardados só neste navegador. Limpar os dados do site apaga a lista.</p>
+    <ul class="lib" id="libList"></ul>
+  </dialog>
+
+  <!-- Progresso e resultado da exportação -->
+  <dialog class="sheet" id="dlgExport" aria-labelledby="xpTitle">
+    <div id="xpProgress">
+      <h2 id="xpTitle">Gerando PDF…</h2>
+      <p id="xpText" role="status"></p>
+      <progress id="xpBar" max="1" value="0" aria-labelledby="xpTitle"></progress>
+      <div class="sheet-actions"><button class="btn" type="button" id="xpCancel">Cancelar</button></div>
+    </div>
+    <div id="xpReady" hidden>
+      <div class="panel-head"><h2 id="xpReadyTitle" tabindex="-1">PDF pronto</h2><button class="mini" type="button" data-close aria-label="Fechar"><svg class="i"><use href="#i-close"/></svg></button></div>
+      <p class="file"><strong id="xpName"></strong><span id="xpMeta"></span></p>
+      <p class="hint" id="xpNote"></p>
+      <div class="sheet-actions">
+        <button class="btn red" type="button" id="xpDownload">Baixar <svg class="i"><use href="#i-tray"/></svg></button>
+        <button class="btn yellow" type="button" id="xpShare">Compartilhar <svg class="i"><use href="#i-share"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirmação -->
+  <dialog class="sheet" id="dlgConfirm" aria-labelledby="cfTitle" aria-describedby="cfText">
+    <h2 id="cfTitle"></h2>
+    <p id="cfText"></p>
+    <div class="sheet-actions">
+      <button class="btn" type="button" id="cfCancel">Cancelar</button>
+      <button class="btn red" type="button" id="cfOk"></button>
+    </div>
+  </dialog>
+</body>
+</html>
