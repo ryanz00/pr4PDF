@@ -1,29 +1,38 @@
 // Monta o PDF com jsPDF e cuida de baixar e compartilhar.
-import { FORMATS, JSPDF, QUALITIES } from './config.js';
+import { FORMATS, JSPDF_URL, QUALITIES } from './config.js';
 import { renderJpeg } from './images.js';
 
 let loading = null;
 
-function script(src, integrity) {
+function script(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src;
-    if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
     s.onload = () => (window.jspdf ? resolve(window.jspdf.jsPDF) : reject(new Error('jsPDF inválido')));
     s.onerror = () => { s.remove(); reject(new Error('jsPDF não carregou')); };
     document.head.append(s);
   });
 }
 
-/** CDN primeiro, com verificação de integridade; cópia local se a CDN falhar ou estiver bloqueada. */
+/** Baixado só quando for exportar, sempre deste site. */
 export function loadJsPdf() {
-  loading ??= script(JSPDF.url, JSPDF.integrity).catch(() => script(JSPDF.local));
+  loading ??= script(JSPDF_URL);
   loading.catch(() => { loading = null; });
   return loading;
 }
 
-export const safeName = (name) => (name || '')
-  .replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').replace(/^[.\s-]+|[.\s]+$/g, '').slice(0, 80) || 'pr4pdf_documento';
+/**
+ * SEGURANÇA: o nome vira arquivo no aparelho de quem recebe. Remove separadores de
+ * pasta (path traversal), caracteres invisíveis ou que invertem o texto (disfarçam a
+ * extensão, como "relatorio\u202Efdp.exe") e nomes reservados do Windows (CON, NUL...).
+ */
+export function safeName(name) {
+  const clean = String(name ?? '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '')
+    .replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ')
+    .replace(/^[.\s-]+|[.\s]+$/g, '').slice(0, 80).trim() || 'pr4pdf_documento';
+  return /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(clean) ? `_${clean}` : clean;
+}
 
 /** @returns {Promise<Blob>} */
 export async function buildPdf(pages, { format, quality, title }, onProgress, signal) {
