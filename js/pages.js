@@ -26,6 +26,8 @@ export function renderGrid() {
     const n = i + 1, sel = p.id === store.doc.currentId;
     li.className = `card${sel ? ' sel' : ''}`;
     li.dataset.id = p.id;
+    // SEGURANÇA (XSS): só entram aqui números calculados e endereços blob: criados pelo
+    // próprio app. Texto digitado pelo usuário nunca deve ser colocado neste modelo.
     li.innerHTML = `
       <button class="card-open" type="button" data-pg="open" aria-label="Editar página ${n}"${sel ? ' aria-current="true"' : ''}>
         <span class="thumb">${p.thumb ? `<img alt="" src="${thumbUrl(p)}">` : '<span class="spin"></span>'}</span>
