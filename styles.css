@@ -107,13 +107,6 @@ button, a, label { touch-action: manipulation; }
 .top h1 img { width: 162px; height: auto; }
 .top nav { display: grid; grid-template-columns: 1.18fr 1.18fr 1fr; gap: 9px; width: 100%; }
 .top .btn { min-width: 0; min-height: 44px; padding: 6px 4px; gap: 4px; font-size: clamp(13px, 3.7vw, 15px); font-weight: 700; text-transform: uppercase; }
-.sticker {
-  position: absolute; z-index: 2; top: -17px; right: -5px; transform: rotate(6deg);
-  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
-  background: var(--white); border: var(--line) solid var(--ink); border-radius: 8px; box-shadow: 2px 3px 0 var(--ink);
-  font-size: 15px; font-weight: 700; line-height: 1.25; text-transform: uppercase; white-space: nowrap; pointer-events: none;
-}
-.sticker-low { top: 20px; right: 14px; transform: rotate(-5deg); }
 .strip {
   margin: 20px 4px 0; padding: 8px 12px; text-align: center; text-wrap: balance;
   background: var(--yellow); border: var(--line) solid var(--ink); border-radius: var(--r); box-shadow: var(--drop-s);
@@ -312,7 +305,6 @@ progress::-moz-progress-bar { background: var(--green); }
 @media (max-width: 349px) {
   .top nav .i, .bar .i, #filters .i { display: none; }
   .top h1 img { width: 132px; }
-  .sticker-low { font-size: 13px; }
 }
 
 /* ---------- Telas maiores ---------- */
@@ -327,8 +319,6 @@ progress::-moz-progress-bar { background: var(--green); }
   .top h1 img { width: clamp(180px, 25vw, 250px); }
   .top nav { display: flex; gap: 14px; width: auto; }
   .top .btn { min-height: 52px; padding: 8px 14px; gap: 8px; font-size: clamp(16px, 2vw, 21px); }
-  .sticker { top: -24px; right: -26px; font-size: 19px; padding: 6px 14px; }
-  .sticker-low { top: auto; bottom: -22px; right: -18px; }
   .strip, .has-pages .strip { display: block; margin: 34px 0 0; font-size: 21px; padding: 10px 16px; }
   .strip i { margin: 0 8px; }
   .panel { margin-top: 38px; padding: 26px 28px 30px; }
@@ -375,7 +365,6 @@ progress::-moz-progress-bar { background: var(--green); }
   .has-pages .strip { display: none; }
   .has-pages .top { padding-block: 8px 12px; }
   .has-pages .top h1 img { width: 200px; }
-  .has-pages .sticker-low { right: auto; left: 250px; bottom: 22px; }
   .has-pages .capture { padding: 18px 24px 24px; }
   .has-pages .btn.big { min-height: 62px; font-size: 21px; }
   .has-pages .stage { height: clamp(340px, calc(100dvh - 400px), 760px); }
