@@ -63,6 +63,9 @@ button, a, label { touch-action: manipulation; }
 .boot p { max-width: 70ch; margin: 0 auto; }
 .ready .boot { display: none; }
 @keyframes boot { to { visibility: visible; } }
+/* Dentro de um iframe de outro site, só o aviso aparece (ver js/guard.js) */
+.framed .boot { visibility: visible; }
+.framed .app, .framed .foot, .framed .bar { display: none; }
 
 /* ---------- Botões ---------- */
 .btn {
